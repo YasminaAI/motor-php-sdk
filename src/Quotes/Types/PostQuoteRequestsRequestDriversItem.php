@@ -10,13 +10,13 @@ use Yasminaai\Core\Types\Date;
 class PostQuoteRequestsRequestDriversItem extends JsonSerializableType
 {
     /**
-     * @var string $ownerId Driver's national ID. Must be 10 digits starting with 1, 2, or 7.
+     * @var string $ownerId Driver's national ID (starts with 1 for Saudi nationals) or Iqama ID (starts with 2 for residents). Must be exactly 10 digits.
      */
     #[JsonProperty('owner_id')]
     public string $ownerId;
 
     /**
-     * @var DateTime $birthdate Driver's birthdate in YYYY-MM-DD format.
+     * @var DateTime $birthdate Driver's birthdate in YYYY-MM-DD format. The calendar follows this driver's own ID, not the owner's: for a national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1410-06-18; for an Iqama ID (starts with 2) give a Gregorian date. A Gregorian year sent for a Saudi ID is rejected as a date in the future.
      */
     #[JsonProperty('birthdate'), Date(Date::TYPE_DATE)]
     public DateTime $birthdate;

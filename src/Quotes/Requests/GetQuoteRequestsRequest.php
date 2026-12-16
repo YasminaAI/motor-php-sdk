@@ -8,6 +8,11 @@ use DateTime;
 class GetQuoteRequestsRequest extends JsonSerializableType
 {
     /**
+     * @var ?string $ownerId Returns only the quote requests of this owner: the `owner_id` you sent when you requested the quotes.
+     */
+    public ?string $ownerId;
+
+    /**
      * @var ?DateTime $dateFrom Inclusive lower bound for quote request creation date.
      */
     public ?DateTime $dateFrom;
@@ -29,6 +34,7 @@ class GetQuoteRequestsRequest extends JsonSerializableType
 
     /**
      * @param array{
+     *   ownerId?: ?string,
      *   dateFrom?: ?DateTime,
      *   dateTo?: ?DateTime,
      *   perPage?: ?int,
@@ -38,6 +44,7 @@ class GetQuoteRequestsRequest extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->ownerId = $values['ownerId'] ?? null;
         $this->dateFrom = $values['dateFrom'] ?? null;
         $this->dateTo = $values['dateTo'] ?? null;
         $this->perPage = $values['perPage'] ?? null;

@@ -17,6 +17,10 @@ use Yasminaai\Quotes\Requests\GetQuoteRequestsRequest;
 use Yasminaai\Types\PaginatedQuoteResponse;
 use Yasminaai\Core\Json\JsonSerializer;
 use Yasminaai\Quotes\Requests\PostQuoteRequestsRequest;
+use Yasminaai\Quotes\Requests\PostQuoteRequestsIdAttachmentsRequest;
+use Yasminaai\Quotes\Types\PostQuoteRequestsIdAttachmentsResponse;
+use Yasminaai\Core\Multipart\MultipartFormData;
+use Yasminaai\Core\Multipart\MultipartApiRequest;
 
 class QuotesClient
 {
@@ -55,6 +59,13 @@ class QuotesClient
     }
 
     /**
+     * Example:
+     * ```php
+     * $client->quotes->showQuote(
+     *     1,
+     * );
+     * ```
+     *
      * @param int $id
      * @param ?array{
      *   baseUrl?: string,
@@ -101,6 +112,13 @@ class QuotesClient
     }
 
     /**
+     * Example:
+     * ```php
+     * $client->quotes->deleteQuote(
+     *     1,
+     * );
+     * ```
+     *
      * @param int $id
      * @param ?array{
      *   baseUrl?: string,
@@ -147,6 +165,19 @@ class QuotesClient
     }
 
     /**
+     * Example:
+     * ```php
+     * $client->quotes->listQuotes(
+     *     new GetQuoteRequestsRequest([
+     *         'ownerId' => '1234567890',
+     *         'dateFrom' => new DateTime('2026-06-01'),
+     *         'dateTo' => new DateTime('2026-06-30'),
+     *         'perPage' => 10,
+     *         'includeAggregates' => true,
+     *     ]),
+     * );
+     * ```
+     *
      * @param GetQuoteRequestsRequest $request
      * @param ?array{
      *   baseUrl?: string,
@@ -164,6 +195,9 @@ class QuotesClient
     {
         $options = array_merge($this->options, $options ?? []);
         $query = [];
+        if ($request->ownerId != null) {
+            $query['owner_id'] = $request->ownerId;
+        }
         if ($request->dateFrom != null) {
             $query['date_from'] = JsonSerializer::serializeDate($request->dateFrom);
         }
@@ -210,6 +244,30 @@ class QuotesClient
      * For getting prices with benefits.
      * The Quote IDs can be used later to issue a policy
      *
+     * Example:
+     * ```php
+     * $client->quotes->requestQuotes(
+     *     new PostQuoteRequestsRequest([
+     *         'otp' => '1234',
+     *         'ownerId' => '7001234567',
+     *         'authorizedPersonId' => '1012345678',
+     *         'email' => 'fleet@example.com',
+     *         'phone' => '0500000000',
+     *         'carSequenceNumber' => '123456789',
+     *         'isOwnershipTransfer' => false,
+     *         'carEstimatedCost' => 45000,
+     *         'carModelYear' => 2024,
+     *         'drivers' => [
+     *             new PostQuoteRequestsRequestDriversItem([
+     *                 'ownerId' => '2345678901',
+     *                 'birthdate' => new DateTime('1990-03-15'),
+     *                 'drivingPercentage' => 100,
+     *             ]),
+     *         ],
+     *     ]),
+     * );
+     * ```
+     *
      * @param PostQuoteRequestsRequest $request
      * @param ?array{
      *   baseUrl?: string,
@@ -248,6 +306,77 @@ class QuotesClient
                     return null;
                 }
                 return QuoteResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new YasminaaiException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new YasminaaiException(message: $e->getMessage(), previous: $e);
+        }
+        throw new YasminaaiApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Uploads the five vehicle photos required for comprehensive cover and registers them with the insurance provider against the selected quote. Call it before requesting the payment OTP: the provider downloads and checks every image during this call, so a photo it cannot read is rejected while the customer can still retake it, rather than after they have paid. All five are required together — a partial set is rejected. The provider keeps the first set of photos it accepts for a vehicle, so a later upload for the same vehicle still returns 200 with `already_registered: true` and leaves the registered photos as they are. The quote_price_id must belong to a comprehensive quote. In the embedded flow, photos stored with Store vehicle photos for an embed session are registered by the embed itself; you do not call this endpoint.
+     *
+     * Example:
+     * ```php
+     * $client->quotes->uploadVehiclePhotos(
+     *     11,
+     *     new PostQuoteRequestsIdAttachmentsRequest([
+     *         'front' => File::createFromString("example_front", "example_front"),
+     *         'back' => File::createFromString("example_back", "example_back"),
+     *         'right' => File::createFromString("example_right", "example_right"),
+     *         'left' => File::createFromString("example_left", "example_left"),
+     *         'chassis' => File::createFromString("example_chassis", "example_chassis"),
+     *         'quotePriceId' => 'quote_price_id',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param int $id ID of the quote request the photos belong to
+     * @param PostQuoteRequestsIdAttachmentsRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     * } $options
+     * @return ?PostQuoteRequestsIdAttachmentsResponse
+     * @throws YasminaaiException
+     * @throws YasminaaiApiException
+     */
+    public function uploadVehiclePhotos(int $id, PostQuoteRequestsIdAttachmentsRequest $request, ?array $options = null): ?PostQuoteRequestsIdAttachmentsResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $body = new MultipartFormData();
+        $body->add(name: 'quote_price_id', value: $request->quotePriceId);
+        $body->addPart($request->front->toMultipartFormDataPart('front'));
+        $body->addPart($request->back->toMultipartFormDataPart('back'));
+        $body->addPart($request->right->toMultipartFormDataPart('right'));
+        $body->addPart($request->left->toMultipartFormDataPart('left'));
+        $body->addPart($request->chassis->toMultipartFormDataPart('chassis'));
+        try {
+            $response = $this->client->sendRequest(
+                new MultipartApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
+                    path: "quote-requests/{$id}/attachments",
+                    method: HttpMethod::POST,
+                    body: $body,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return PostQuoteRequestsIdAttachmentsResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new YasminaaiException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

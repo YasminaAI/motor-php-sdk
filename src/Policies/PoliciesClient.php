@@ -56,6 +56,13 @@ class PoliciesClient
     /**
      * Show a specific policy
      *
+     * Example:
+     * ```php
+     * $client->policies->showPolicy(
+     *     1,
+     * );
+     * ```
+     *
      * @param int $carPolicy
      * @param ?array{
      *   baseUrl?: string,
@@ -103,6 +110,17 @@ class PoliciesClient
 
     /**
      * Listing requested policies
+     *
+     * Example:
+     * ```php
+     * $client->policies->listPolicies(
+     *     new GetPoliciesRequest([
+     *         'dateFrom' => new DateTime('2026-06-01'),
+     *         'dateTo' => new DateTime('2026-06-30'),
+     *         'includeAggregates' => true,
+     *     ]),
+     * );
+     * ```
      *
      * @param GetPoliciesRequest $request
      * @param ?array{
@@ -192,6 +210,18 @@ class PoliciesClient
 
     /**
      * For issuing a new policy
+     *
+     * Example:
+     * ```php
+     * $client->policies->issuePolicy(
+     *     new PostPoliciesRequest([
+     *         'otp' => '1234',
+     *         'quoteRequestId' => 123,
+     *         'quoteReferenceId' => '550e8400-e29b-41d4-a716-446655440000',
+     *         'quotePriceId' => '550e8400-e29b-41d4-a716-446655440001',
+     *     ]),
+     * );
+     * ```
      *
      * @param PostPoliciesRequest $request
      * @param ?array{

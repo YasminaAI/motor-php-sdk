@@ -1,6 +1,6 @@
 # Yasminaai PHP Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2FYasminaAI%2Fmotor-php-sdk)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Yasminaai%2FPHP)
 [![php shield](https://img.shields.io/badge/php-packagist-pink)](https://packagist.org/packages/yasminaai/yasminaai)
 
 The Yasminaai PHP library provides convenient access to the Yasminaai APIs from PHP.
@@ -39,6 +39,7 @@ namespace Example;
 
 use Yasminaai\YasminaaiClient;
 use Yasminaai\Quotes\Requests\PostQuoteRequestsRequest;
+use Yasminaai\Quotes\Types\PostQuoteRequestsRequestDriversItem;
 use DateTime;
 
 $client = new YasminaaiClient(
@@ -46,11 +47,22 @@ $client = new YasminaaiClient(
 );
 $client->quotes->requestQuotes(
     new PostQuoteRequestsRequest([
-        'otp' => '123456',
-        'ownerId' => 'owner_id',
-        'phone' => 'phone',
-        'birthdate' => new DateTime('2023-01-15'),
-        'carEstimatedCost' => 1.1,
+        'otp' => '1234',
+        'ownerId' => '7001234567',
+        'authorizedPersonId' => '1012345678',
+        'email' => 'fleet@example.com',
+        'phone' => '0500000000',
+        'carSequenceNumber' => '123456789',
+        'isOwnershipTransfer' => false,
+        'carEstimatedCost' => 45000,
+        'carModelYear' => 2024,
+        'drivers' => [
+            new PostQuoteRequestsRequestDriversItem([
+                'ownerId' => '2345678901',
+                'birthdate' => new DateTime('1990-03-15'),
+                'drivingPercentage' => 100,
+            ]),
+        ],
     ]),
 );
 
@@ -70,7 +82,7 @@ use Yasminaai\Environments;
 $client = new YasminaaiClient(
     token: '<YOUR_TOKEN>',
     options: [
-        'baseUrl' => Environments::Staging->value
+        'baseUrl' => Environments::Production->value
     ]
 );
 ```
@@ -89,7 +101,7 @@ use Yasminaai\Exceptions\YasminaaiApiException;
 use Yasminaai\Exceptions\YasminaaiException;
 
 try {
-    $response = $client->quotes->requestQuotes(...);
+    $response = $client->quotes->requestQuotes(/* ... */);
 } catch (YasminaaiApiException $e) {
     echo 'API Exception occurred: ' . $e->getMessage() . "\n";
     echo 'Status Code: ' . $e->getCode() . "\n";
@@ -138,12 +150,8 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 
 - [408](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/408) (Timeout)
 - [429](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429) (Too Many Requests)
-- [5XX](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#server_error_responses) (Internal Server Error)
+- [5XX](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#server_error_responses) (All server errors, including 500)
 
-The `retryStatusCodes` configuration controls which [5XX](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#server_error_responses) status codes are retried:
-
-- `legacy` (default): Retries `408`, `429`, and all `>= 500`
-- `recommended`: Retries `408`, `429`, `502`, `503`, `504` only (excludes `500 Internal Server Error` to avoid retrying non-idempotent failures)
 
 Use the `maxRetries` request option to configure this behavior.
 
@@ -158,7 +166,8 @@ $response = $client->quotes->requestQuotes(
 
 ### Timeouts
 
-The SDK defaults to a 30 second timeout. Use the `timeout` option to configure this behavior.
+The SDK does not set a default timeout, so the underlying HTTP client's own default applies. Use the
+`timeout` option to configure this behavior.
 
 ```php
 $response = $client->quotes->requestQuotes(

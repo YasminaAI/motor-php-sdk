@@ -1,11 +1,11 @@
 {
-  "cliVersion": "5.49.0",
+  "cliVersion": "5.252.0",
   "generatorName": "fernapi/fern-php-sdk",
-  "generatorVersion": "2.10.11",
-  "originGitCommit": "c06d126e5eda913e5b9e63776b13de7cbe02b8a2",
+  "generatorVersion": "2.34.1",
+  "originGitCommit": "096a483a90369a4706a0d8ef5b458e34a316b662",
   "originGitCommitIsDirty": false,
-  "invokedBy": "manual",
-  "requestedVersion": "0.1.0",
-  "ciProvider": null,
-  "sdkVersion": "0.1.0"
+  "invokedBy": "ci",
+  "requestedVersion": "0.1.1",
+  "ciProvider": "github",
+  "sdkVersion": "0.1.1"
 }

@@ -50,7 +50,18 @@ class OtPsClient
     }
 
     /**
-     * This endpoint sends a one-time password (OTP) to the provided email and phone number for quote verification. It should be called before creating a quote request.
+     * Sends a quote verification OTP to the provided email and phone number. The OTP remains valid for 8 hours and can be reused for multiple quote requests during that period. Requesting a new quote OTP invalidates the previous one.
+     *
+     * Example:
+     * ```php
+     * $client->otPs->requestOtpForQuoteVerification(
+     *     new PostQuoteOtpRequest([
+     *         'email' => 'someone@example.com',
+     *         'phone' => '0501234567',
+     *         'ownerId' => '1012345678',
+     *     ]),
+     * );
+     * ```
      *
      * @param PostQuoteOtpRequest $request
      * @param ?array{
@@ -92,7 +103,22 @@ class OtPsClient
     }
 
     /**
-     * This endpoint sends a one-time password (OTP). It should be called before issuing a policy.
+     * Sends a separate policy issuance OTP. This OTP is valid for 15 minutes and must be submitted to POST /policies before it expires. The 8-hour quote OTP validity does not apply to policy issuance.
+     *
+     * Example:
+     * ```php
+     * $client->otPs->requestOtpForIssuingPolicy(
+     *     new PostIssueOtpRequest([
+     *         'email' => 'someone@example.com',
+     *         'phone' => '0501234567',
+     *         'ownerId' => '1012345678',
+     *         'quoteRequestId' => 123,
+     *         'quoteReferenceId' => '550e8400-e29b-41d4-a716-446655440000',
+     *         'quotePriceId' => '550e8400-e29b-41d4-a716-446655440001',
+     *         'iban' => 'SA0380000000608010167519',
+     *     ]),
+     * );
+     * ```
      *
      * @param PostIssueOtpRequest $request
      * @param ?array{

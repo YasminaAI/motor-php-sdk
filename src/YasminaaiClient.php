@@ -2,7 +2,9 @@
 
 namespace Yasminaai;
 
+use Yasminaai\VehicleLookups\VehicleLookupsClient;
 use Yasminaai\Quotes\QuotesClient;
+use Yasminaai\EmbedSessions\EmbedSessionsClient;
 use Yasminaai\Policies\PoliciesClient;
 use Yasminaai\OtPs\OtPsClient;
 use Psr\Http\Client\ClientInterface;
@@ -11,9 +13,19 @@ use Yasminaai\Core\Client\RawClient;
 class YasminaaiClient
 {
     /**
+     * @var VehicleLookupsClient $vehicleLookups
+     */
+    public VehicleLookupsClient $vehicleLookups;
+
+    /**
      * @var QuotesClient $quotes
      */
     public QuotesClient $quotes;
+
+    /**
+     * @var EmbedSessionsClient $embedSessions
+     */
+    public EmbedSessionsClient $embedSessions;
 
     /**
      * @var PoliciesClient $policies
@@ -59,8 +71,8 @@ class YasminaaiClient
             'Authorization' => "Bearer $token",
             'X-Fern-Language' => 'PHP',
             'X-Fern-SDK-Name' => 'Yasminaai',
-            'X-Fern-SDK-Version' => '0.1.0',
-            'User-Agent' => 'yasminaai/yasminaai/0.1.0',
+            'X-Fern-SDK-Version' => '0.1.1',
+            'User-Agent' => 'yasminaai/yasminaai/0.1.1',
         ];
 
         $this->options = $options ?? [];
@@ -74,7 +86,9 @@ class YasminaaiClient
             options: $this->options,
         );
 
+        $this->vehicleLookups = new VehicleLookupsClient($this->client, $this->options);
         $this->quotes = new QuotesClient($this->client, $this->options);
+        $this->embedSessions = new EmbedSessionsClient($this->client, $this->options);
         $this->policies = new PoliciesClient($this->client, $this->options);
         $this->otPs = new OtPsClient($this->client, $this->options);
     }

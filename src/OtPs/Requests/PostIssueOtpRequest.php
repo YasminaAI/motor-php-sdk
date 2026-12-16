@@ -44,6 +44,12 @@ class PostIssueOtpRequest extends JsonSerializableType
     public string $quotePriceId;
 
     /**
+     * @var string $iban The customer's Saudi IBAN: SA followed by 22 alphanumeric characters, no spaces. It must be a valid Saudi IBAN (correct check digits), so made-up values are rejected. It is sent to the insurance provider with the payment OTP request and used to transfer claim settlements and refunds to the customer; the account is never charged.
+     */
+    #[JsonProperty('iban')]
+    public string $iban;
+
+    /**
      * @param array{
      *   email: string,
      *   phone: string,
@@ -51,6 +57,7 @@ class PostIssueOtpRequest extends JsonSerializableType
      *   quoteRequestId: int,
      *   quoteReferenceId: string,
      *   quotePriceId: string,
+     *   iban: string,
      * } $values
      */
     public function __construct(
@@ -62,5 +69,6 @@ class PostIssueOtpRequest extends JsonSerializableType
         $this->quoteRequestId = $values['quoteRequestId'];
         $this->quoteReferenceId = $values['quoteReferenceId'];
         $this->quotePriceId = $values['quotePriceId'];
+        $this->iban = $values['iban'];
     }
 }

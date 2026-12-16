@@ -20,7 +20,7 @@ class PostQuoteOtpRequest extends JsonSerializableType
     public string $phone;
 
     /**
-     * @var string $ownerId National ID or Iqama ID of the car owner (10 digits)
+     * @var string $ownerId National ID or Iqama ID of the car owner (10 digits). For a company buyer, the authorized person's ID: they receive and enter the code.
      */
     #[JsonProperty('owner_id')]
     public string $ownerId;
